@@ -1,0 +1,102 @@
+---
+import Layout from '../layouts/Layout.astro';
+import ThemeToggle from '../components/ThemeToggle';
+import FeedConfig from '../components/FeedConfig';
+import QuantitySlider from '../components/QuantitySlider';
+import SearchFilter from '../components/SearchFilter';
+import CategoryTags from '../components/CategoryTags';
+import NewsList from '../components/NewsList';
+import AppInit from '../components/AppInit';
+---
+
+<Layout title="RSS News Reader">
+  <AppInit client:load />
+
+  <div class="flex min-h-screen">
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-72 bg-gray-50 dark:bg-gray-900 border-r border-gray-200 dark:border-gray-800 transform -translate-x-full md:translate-x-0 transition-transform duration-300 overflow-y-auto">
+      <div class="p-4 space-y-6">
+        <div class="flex items-center justify-between">
+          <h1 class="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
+            <svg class="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 5c7.18 0 13 5.82 13 13M6 11a7 7 0 017 7m-6 0a1 1 0 110-2 1 1 0 010 2z" />
+            </svg>
+            RSS Reader
+          </h1>
+          <ThemeToggle client:load />
+        </div>
+
+        <SearchFilter client:load />
+
+        <FeedConfig client:load />
+
+        <QuantitySlider client:load />
+
+        <CategoryTags client:load />
+
+        <div class="pt-4 border-t border-gray-200 dark:border-gray-800">
+          <a href="/favorites" class="flex items-center gap-2 px-3 py-2 text-sm text-gray-600 dark:text-gray-400 hover:text-pink-500 dark:hover:text-pink-400 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+            </svg>
+            Favorites
+          </a>
+        </div>
+      </div>
+    </aside>
+
+    <main class="flex-1 md:ml-72">
+      <header class="sticky top-0 z-30 bg-white/80 dark:bg-gray-950/80 backdrop-blur-lg border-b border-gray-200 dark:border-gray-800">
+        <div class="flex items-center justify-between px-4 py-3">
+          <button
+            id="sidebar-toggle"
+            class="md:hidden p-2 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg"
+            aria-label="Toggle sidebar"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+
+          <h2 class="text-sm font-medium text-gray-500 dark:text-gray-400">Latest World News</h2>
+
+          <button
+            id="refresh-btn"
+            class="p-2 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors"
+            aria-label="Refresh"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="p-4 max-w-3xl mx-auto">
+        <NewsList client:load />
+      </div>
+    </main>
+  </div>
+
+  <div id="sidebar-overlay" class="fixed inset-0 z-30 bg-black/50 hidden md:hidden"></div>
+
+  <script is:inline>
+    document.getElementById('sidebar-toggle')?.addEventListener('click', () => {
+      const sidebar = document.getElementById('sidebar');
+      const overlay = document.getElementById('sidebar-overlay');
+      sidebar?.classList.toggle('-translate-x-full');
+      overlay?.classList.toggle('hidden');
+    });
+
+    document.getElementById('sidebar-overlay')?.addEventListener('click', () => {
+      document.getElementById('sidebar')?.classList.add('-translate-x-full');
+      document.getElementById('sidebar-overlay')?.classList.add('hidden');
+    });
+
+    document.getElementById('refresh-btn')?.addEventListener('click', () => {
+      window.dispatchEvent(new Event('rss-refresh'));
+      const btn = document.getElementById('refresh-btn');
+      btn?.classList.add('animate-spin');
+      setTimeout(() => btn?.classList.remove('animate-spin'), 1000);
+    });
+  </script>
+</Layout>
