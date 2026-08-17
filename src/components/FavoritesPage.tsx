@@ -16,7 +16,7 @@ export default function FavoritesPage() {
           Click the heart icon on any news item to save it here
         </p>
         <a
-          href="/"
+          href={import.meta.env.BASE_URL}
           className="inline-flex items-center gap-1.5 mt-4 px-4 py-2 text-sm text-blue-500 hover:text-blue-600 transition-colors"
         >
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
